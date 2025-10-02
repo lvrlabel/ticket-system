@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket #{{ ticket.id }} - Ticket System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <!-- Main ticket information -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">
+                    <span class="badge bg-secondary me-2">#{{ ticket.id }}</span>
+                    {{ ticket.title }}
+                </h3>
+                <span class="priority-{{ ticket.priority }}">
+                    <i class="fas fa-flag"></i> {{ ticket.priority }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6>Description:</h6>
+                    <p class="text-muted">{{ ticket.description }}</p>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            <i class="fas fa-user me-1"></i>
+                            <strong>Creator:</strong> {{ ticket.creator.username }}
+                        </small>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i>
+                            <strong>Created:</strong> {{ ticket.created_at.strftime('%Y-%m-%d %H:%M') }}
+                        </small>
+                    </div>
+                </div>
+                
+                {% if ticket.assignee %}
+                <div class="mb-3">
+                    <small class="text-success">
+                        <i class="fas fa-user-check me-1"></i>
+                        <strong>Assigned:</strong> {{ ticket.assignee.username }}
+                    </small>
+                </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <span class="badge 
+                        {% if ticket.status == 'новый' %}bg-info
+                        {% elif ticket.status == 'в работе' %}bg-warning
+                        {% elif ticket.status == 'решен' %}bg-success
+                        {% else %}bg-secondary
+                        {% endif %} fs-6">
+                        {{ ticket.status }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Comments -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-comments me-2"></i>
+                    Comments ({{ comments|length }})
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if comments %}
+                    {% for comment in comments %}
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>{{ comment.author.username }}</strong>
+                            <small class="text-muted">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+                        <p class="mb-0">{{ comment.content }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center py-3">
+                        <i class="fas fa-comment-slash fa-2x mb-2"></i><br>
+                        No comments yet
+                    </p>
+                {% endif %}
+                
+                <!-- Add comment form -->
+                <form method="post" action="/ticket/{{ ticket.id }}/comment" class="mt-4">
+                    <div class="mb-3">
+                        <label for="content" class="form-label">Add Comment</label>
+                        <textarea class="form-control" id="content" name="content" rows="3" required
+                                  placeholder="Enter your comment..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane me-2"></i>Send
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar with management -->
+    <div class="col-md-4">
+        {% if user.is_agent %}
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-cogs me-2"></i>Ticket Management
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="/ticket/{{ ticket.id }}/update">
+                    <div class="mb-3">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-select" id="status" name="status" required>
+                            <option value="новый" {% if ticket.status == 'новый' %}selected{% endif %}>New</option>
+                            <option value="в работе" {% if ticket.status == 'в работе' %}selected{% endif %}>In Progress</option>
+                            <option value="решен" {% if ticket.status == 'решен' %}selected{% endif %}>Resolved</option>
+                            <option value="закрыт" {% if ticket.status == 'закрыт' %}selected{% endif %}>Closed</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="priority" class="form-label">Priority</label>
+                        <select class="form-select" id="priority" name="priority" required>
+                            <option value="низкий" {% if ticket.priority == 'низкий' %}selected{% endif %}>🟢 Low</option>
+                            <option value="средний" {% if ticket.priority == 'средний' %}selected{% endif %}>🟡 Medium</option>
+                            <option value="высокий" {% if ticket.priority == 'высокий' %}selected{% endif %}>🟠 High</option>
+                            <option value="критический" {% if ticket.priority == 'критический' %}selected{% endif %}>🔴 Critical</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="assigned_to" class="form-label">Assign to Agent</label>
+                        <select class="form-select" id="assigned_to" name="assigned_to">
+                            <option value="">Unassigned</option>
+                            {% for agent in agents %}
+                            <option value="{{ agent.id }}" 
+                                {% if ticket.assigned_to == agent.id %}selected{% endif %}>
+                                {{ agent.username }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="fas fa-save me-2"></i>Update Ticket
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Information
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <small class="text-muted">Last updated:</small><br>
+                    <small>{{ ticket.updated_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-3">
+            <a href="/" class="btn btn-outline-secondary w-100">
+                <i class="fas fa-arrow-left me-2"></i>Back to List
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

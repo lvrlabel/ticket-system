@@ -1,0 +1,57 @@
+🚀 КАК ЗАГРУЗИТЬ ПРОЕКТ НА GITHUB БЕЗ GIT
+==========================================
+
+У вас нет Git, но это не проблема! Вот как загрузить проект:
+
+📋 СПОСОБ 1: ЧЕРЕЗ ВЕБ-ИНТЕРФЕЙС GITHUB
+
+1️⃣ В вашем репозитории на GitHub нажмите "uploading an existing file"
+
+2️⃣ Перетащите ВСЕ файлы из папки проекта:
+   📁 Папка проекта: C:\Users\luis_\OneDrive\Рабочий стол\проекты\Тикет система\
+   
+   Файлы для загрузки:
+   ✅ main.py
+   ✅ requirements.txt  
+   ✅ README.md
+   ✅ install_and_run.bat
+   ✅ templates\ (всю папку)
+   ✅ static\ (если есть)
+   ✅ Все остальные файлы .py, .txt, .md
+
+3️⃣ В поле "Commit changes" напишите:
+   "Initial commit: Complete ticket system with FastAPI"
+
+4️⃣ Нажмите "Commit changes"
+
+📋 СПОСОБ 2: УСТАНОВИТЬ GIT И ИСПОЛЬЗОВАТЬ КОМАНДЫ
+
+1️⃣ Скачайте Git: https://git-scm.com/download/win
+2️⃣ Установите Git
+3️⃣ Перезапустите командную строку
+4️⃣ Выполните команды:
+
+cd "C:\Users\luis_\OneDrive\Рабочий стол\проекты\Тикет система"
+git init
+git add .
+git commit -m "Initial commit: Complete ticket system with FastAPI"
+git branch -M main
+git remote add origin https://github.com/luriabel/ticket-system.git
+git push -u origin main
+
+📋 СПОСОБ 3: СОЗДАТЬ ФАЙЛЫ ПРЯМО В GITHUB
+
+1️⃣ В репозитории нажмите "Create new file"
+2️⃣ Создайте файлы по очереди:
+
+Файл: main.py
+Содержимое: [скопируйте из вашего main.py]
+
+Файл: requirements.txt  
+Содержимое: [скопируйте из requirements.txt]
+
+И так далее для каждого файла.
+
+🎯 РЕКОМЕНДУЮ СПОСОБ 1 - самый простой!
+
+После загрузки ваш репозиторий будет готов! 🎉
